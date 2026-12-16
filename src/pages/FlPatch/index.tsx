@@ -222,7 +222,7 @@ export default function FlPatch() {
             <Space direction="vertical" size="middle" style={{width: '100%'}}>
                 <Descriptions size="small" column={{xs: 1, md: 2}} items={[
                     {key: 'version', label: '磁盘补丁版本', children: status.version || '—'},
-                    {key: 'mode', label: '当前启动模式', children: ({64: '64位', 100: 'LuaJIT', 164: '64位+性能补丁', 200: 'LuaJIT+性能补丁'} as Record<number, string>)[status.bin] || String(status.bin)},
+                    {key: 'mode', label: '当前启动模式', children: ({32: '32位', 64: '64位', 86: 'box86', 100: 'LuaJIT x64', 132: 'LuaJIT x86', 164: '64位+性能补丁', 200: 'LuaJIT x64+性能补丁', 2664: 'arm64'} as Record<number, string>)[status.bin] || String(status.bin)},
                     {key: 'directory', label: '安装目录', span: 2, children: <Typography.Text code copyable={!!status.directory}>{status.directory || '—'}</Typography.Text>},
                 ]}/>
                 <Space wrap size="middle">

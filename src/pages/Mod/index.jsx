@@ -72,6 +72,11 @@ export default () => {
     }
 
     async function changeLevel(newLevel) {
+        if (newLevel === '__all__') {
+            // Keep the currently edited list; saving will apply it to all worlds.
+            setSelectedLevelUuid(newLevel)
+            return
+        }
         const selectedLevel = levels.find(level=>level.uuid === newLevel)
         if (!selectedLevel) {
             message.warning(t('level.fetch.error'))

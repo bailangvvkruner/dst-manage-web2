@@ -12,6 +12,18 @@ async function writeDstConfigSync(params) {
     return data.data
 }
 
+async function getLuaJITStatus() {
+    const url = '/api/dst/luajit/status'
+    const {data} = await http.get(url, {params: {_t: Date.now()}})
+    return data
+}
+
+async function installLuaJIT(params) {
+    const url = '/api/dst/luajit/install'
+    const {data} = await http.post(url, params, {timeout: 1000 * 60 * 60})
+    return data
+}
+
 async function getKv (key) {
     const url = `/api/kv?key=${key}`
     const data = await http.get(url)
@@ -27,6 +39,8 @@ async function saveKv(params) {
 export {
     readDstConfigSync,
     writeDstConfigSync,
+    getLuaJITStatus,
+    installLuaJIT,
     getKv,
     saveKv
 }

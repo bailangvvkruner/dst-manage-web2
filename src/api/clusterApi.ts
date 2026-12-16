@@ -14,7 +14,7 @@ export interface ClusterFormValues {
     force_install_dir?: string;
     ugc_directory?: string;
     backup?: string;
-    bin?: 32 | 64 | 100;
+    bin?: 32 | 64 | 86 | 100 | 132 | 164 | 200 | 2664;
     levelType?: 'forest' | 'porkland';
     ip?: string;
     port?: number;

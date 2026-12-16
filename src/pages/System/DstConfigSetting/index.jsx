@@ -16,7 +16,7 @@ import {
 import {useTranslation} from "react-i18next";
 import i18next from "../../../locales/i18n.tsx";
 
-import {readDstConfigSync, writeDstConfigSync} from "../../../api/dstConfigApi.jsx";
+import {getLuaJITStatus, installLuaJIT, readDstConfigSync, writeDstConfigSync} from "../../../api/dstConfigApi.jsx";
 import MarkdownRender from "../../Help/MarkdownRender.jsx";
 
 const onFinishFailed = (errorInfo) => {
@@ -48,12 +48,28 @@ export default () => {
 
     const [form] = Form.useForm();
     const [loading, setLoading] = useState(true)
+    const [luaStatus, setLuaStatus] = useState(null)
+    const [luaInstalling, setLuaInstalling] = useState(false)
 
     const [activeTab, setActiveTab] = useState(lang === 'en' ? 'custom' : 'default');
     const handleTabChange = (value) => {
         setActiveTab(value);
     };
     const [data, setData] = useState({})
+    const selectedBin = Form.useWatch('bin', form);
+    const luaArch = selectedBin === 132 ? 'x86' : ((selectedBin === 100 || selectedBin === 200) ? 'x64' : '');
+    const selectedLuaArch = luaArch === 'x86' ? '32' : '64';
+
+    const loadLuaStatus = () => {
+        getLuaJITStatus()
+            .then(resp => {
+                if (resp && resp.code === 200) {
+                    setLuaStatus(resp.data)
+                }
+            })
+            .catch(() => {})
+    }
+
     useEffect(() => {
         // 获取配置文件
         readDstConfigSync()
@@ -62,8 +78,45 @@ export default () => {
                 form.setFieldsValue(data.data)
                 setData(data.data)
                 setLoading(false)
+                loadLuaStatus()
             })
     }, [form])
+
+    const handleInstallLuaJIT = async () => {
+        if (!luaArch) return;
+        try {
+            const values = await form.validateFields();
+            const next = {...data, ...values};
+            setLuaInstalling(true);
+            message.loading({content: t('setting.dstConfig.bin.luajit.saving'), key: 'luajit-install', duration: 0});
+            const saveResp = await writeDstConfigSync(next);
+            if (saveResp && saveResp.code !== 200) {
+                message.destroy('luajit-install');
+                message.warning(saveResp.msg);
+                return;
+            }
+            setData(next);
+            const resp = await installLuaJIT({arch: selectedLuaArch, hide: true, selftest: true});
+            message.destroy('luajit-install');
+            if (resp && resp.code === 200) {
+                message.success(t('setting.dstConfig.bin.luajit.installSuccess'));
+                if (resp.data && resp.data.status) {
+                    setLuaStatus(resp.data.status);
+                } else {
+                    loadLuaStatus();
+                }
+            } else {
+                message.error((resp && resp.msg) || t('setting.dstConfig.bin.luajit.installFailed'));
+                loadLuaStatus();
+            }
+        } catch (e) {
+            message.destroy('luajit-install');
+            if (e && e.errorFields) return;
+            message.error(t('setting.dstConfig.bin.luajit.installFailed'));
+        } finally {
+            setLuaInstalling(false);
+        }
+    }
 
 
     const onFinish = (values) => {
@@ -81,6 +134,7 @@ export default () => {
             .then(resp => {
                 if (resp.code === 200) {
                     message.success(t('setting.dstConfig.save.ok'))
+                    loadLuaStatus()
                 } else {
                     message.warning(resp.msg)
                 }
@@ -297,14 +351,11 @@ export default () => {
                             <Radio.Group>
                                 <Radio value={32}>{t('setting.dstConfig.bin.32')}</Radio>
                                 <Radio value={64}>{t('setting.dstConfig.bin.64')}</Radio>
-                                <Tooltip title={t('setting.dstConfig.bin.patch.tooltip')}>
-                                    <Radio value={164} disabled={!data.fl_patch_supported}>{t('setting.dstConfig.bin.64patch')}</Radio>
+                                <Tooltip title={t('setting.dstConfig.bin.luajitx86.tooltip')}>
+                                    <Radio value={132}>{t('setting.dstConfig.bin.luajitx86')}</Radio>
                                 </Tooltip>
-                                <Tooltip title={t('setting.dstConfig.bin.luajit.tooltip')}>
-                                    <Radio value={100}>luajit</Radio>
-                                </Tooltip>
-                                <Tooltip title={t('setting.dstConfig.bin.patch.tooltip')}>
-                                    <Radio value={200} disabled={!data.fl_patch_supported}>{t('setting.dstConfig.bin.luajitpatch')}</Radio>
+                                <Tooltip title={t('setting.dstConfig.bin.luajitx64.tooltip')}>
+                                    <Radio value={100}>{t('setting.dstConfig.bin.luajitx64')}</Radio>
                                 </Tooltip>
                                 <Tooltip title={t('setting.dstConfig.bin.box86.tooltip')}>
                                     <Radio value={86}>box86</Radio>
@@ -312,8 +363,32 @@ export default () => {
                                 <Tooltip title={t('setting.dstConfig.bin.arm64.tooltip')}>
                                     <Radio value={2664}>arm64</Radio>
                                 </Tooltip>
+                                <Tooltip title={t('setting.dstConfig.bin.patch.tooltip')}>
+                                    <Radio value={164} disabled={!data.fl_patch_supported}>{t('setting.dstConfig.bin.64patch')}</Radio>
+                                </Tooltip>
+                                <Tooltip title={t('setting.dstConfig.bin.patch.tooltip')}>
+                                    <Radio value={200} disabled={!data.fl_patch_supported}>{t('setting.dstConfig.bin.luajitpatch')}</Radio>
+                                </Tooltip>
                             </Radio.Group>
                         </Form.Item>
+                        {luaArch && (
+                            <Alert
+                                style={{marginBottom: 12}}
+                                type={luaStatus && luaStatus.arch === selectedLuaArch && luaStatus.installed ? 'success' : 'info'}
+                                showIcon
+                                message={luaStatus && luaStatus.arch === selectedLuaArch && luaStatus.installed
+                                    ? t('setting.dstConfig.bin.luajit.installed')
+                                    : t('setting.dstConfig.bin.luajit.missing')}
+                                description={luaStatus && luaStatus.arch === selectedLuaArch && luaStatus.installed
+                                    ? `${t('setting.dstConfig.bin.luajit.installedDescription')} ${luaStatus.runtime === 'glibc239' ? t('setting.dstConfig.bin.luajit.runtimeGlibc239') : t('setting.dstConfig.bin.luajit.runtimeSystem')}`
+                                    : t('setting.dstConfig.bin.luajit.missingDescription')}
+                                action={
+                                    <Button size="small" type="primary" loading={luaInstalling} onClick={handleInstallLuaJIT}>
+                                        {t('setting.dstConfig.bin.luajit.installButton')}
+                                    </Button>
+                                }
+                            />
+                        )}
                         <Form.Item
                             wrapperCol={{
                                 span: 24,

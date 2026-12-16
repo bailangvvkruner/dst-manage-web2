@@ -13,6 +13,8 @@ import {updateLevelsApi} from "../../../api/clusterLevelApi.jsx";
 import i18n from "i18next";
 import {useUserPreferences} from "../../../hooks/useUserPreferences.ts";
 
+const ALL_LEVELS = '__all__'
+
 // eslint-disable-next-line react/prop-types
 export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRef, changeLevel, selectedLevelUuid}) => {
 
@@ -130,6 +132,9 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
             message.warning(t('level.fetch.error'))
             return
         }
+        if (selectedLevelUuid === ALL_LEVELS) {
+            return saveModConfig()
+        }
         const modoverrides = formatModOverride()
         const newLevels = levels.map(item=>{
             if (item.uuid === selectedLevelUuid) {
@@ -177,8 +182,9 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
             message.warning(t('mod.parse.error'))
             return Promise.resolve(false)
         }
+        const syncAllLevels = selectedLevelUuid === ALL_LEVELS
         const newLevels = levelsRef.current.map(item => {
-            if (item.uuid === selectedLevelUuid) {
+            if (syncAllLevels || item.uuid === selectedLevelUuid) {
                 return {...item, modoverrides}
             }
             return item
@@ -304,12 +310,18 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
                             }}
                             onChange={handleChange}
                             value={selectedLevelUuid || undefined}
-                            options={levels.map(level=>{
-                                return {
-                                    value: level.uuid,
-                                    label: level.levelName || level.uuid,
-                                }
-                            })}
+                            options={[
+                                {
+                                    value: ALL_LEVELS,
+                                    label: t('mod.allWorlds'),
+                                },
+                                ...levels.map(level=>{
+                                    return {
+                                        value: level.uuid,
+                                        label: level.levelName || level.uuid,
+                                    }
+                                })
+                            ]}
                         />
                         <Button
                             type="primary"
@@ -317,7 +329,7 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
                                 backgroundColor: '#00B96B'
                             }}
                             onClick={()=>saveLevelMod()}
-                        >{t('mod.save.to', {name: selectedLevel?.levelName || selectedLevel?.uuid || ''})}</Button>
+                        >{t('mod.save.to', {name: selectedLevelUuid === ALL_LEVELS ? t('mod.allWorlds') : (selectedLevel?.levelName || selectedLevel?.uuid || '')})}</Button>
                     </Space>
                     <br/><br/>
                     <Row gutter={24}>
