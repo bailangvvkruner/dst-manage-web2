@@ -237,7 +237,7 @@
   "mod.author": "作者",
   "mod.version": "バージョン",
   "mod.lasttime": "最終更新",
-  "mod.tips1": "先にワールドを起動してください。Mod は自動的にダウンロードされ、UGC モジュールが優先して読み込まれます。右上の「すべてのワールド（同期）」を選ぶと、保存・有効切替・削除がすべてのワールドに同期されます。単一ワールド選択時はそのワールドのみ変更されます。ワールド起動前に、クライアント不要な Mod は自動的に非表示になります（鉄則：modinfo の非表示フィールドのみ変更し、modoverrides から Mod を削除しないこと）。 Mod 設定の保存や更新時にも即座に非表示が適用されます。",
+  "mod.tips1": "先にワールドを起動してください。Mod は自動的にダウンロードされ、UGC モジュールが優先して読み込まれます。右上の「すべてのワールド（同期）」を選ぶと、保存・有効切替・削除がすべてのワールドに同期されます。単一ワールド選択時はそのワールドのみ変更されます。ワールド起動前に、クライアント不要な Mod は自動的に非表示になります（鉄則：modinfo の非表示フィールドのみ変更し、modoverrides から Mod を削除しないこと）。 Mod 設定の保存や更新時にも即座に非表示が適用されます。 右上の「Mod 非表示」で 非表示 / 非表示にしない / 自動検出 を切り替えられ、即時反映されます。",
   "mod.allWorlds": "すべてのワールド（同期）",
   "mod.tips2": "すべてのモッド構成を更新しますか？",
   "mod.tips3": "Modinfo.luaファイルを手動でアップロードします。サーバーのネットワーク問題により、モッドのダウンロードに失敗することがあります。その場合は、ローカルモジュールのModinfoをサーバーにアップロードしてください。",
@@ -1081,6 +1081,11 @@
   "panel.rollback": "ロールバック",
   "mod.ugc.level": "ワールド",
   "cluster.tooltip.cluster_language": "サーバー内の情報（キャラクターのセリフなど）に使用される言語。",
-  "setting.dstConfig.hide_mods": "Mod 自動非表示（クリーンな Mod なしサーバー）",
-  "setting.dstConfig.hide_mods.tooltip": "有効にすると、ワールド起動前、Mod 設定保存後、Mod のダウンロード/更新後に、クライアント不要な Mod の modinfo.lua へ client_only_mod = true、server_only_mod = false、server_filter_tags = {} を自動適用します。modoverrides.lua から Mod は削除せず、all_clients_require_mod = true の Mod はスキップします。無効にすると自動適用は止まりますが、既に書き込まれた隠しフィールドは自動で戻りません。"
+  "mod.hideMode.label": "Mod 非表示",
+  "mod.hideMode.hide": "非表示",
+  "mod.hideMode.off": "非表示にしない",
+  "mod.hideMode.auto": "自動検出",
+  "mod.hideMode.tooltip": "非表示：all_clients_require_mod=true を含む全 Mod を強制非表示にします（クライアントに必要な Mod が届かない可能性があるため注意）。非表示にしない：Mod を表示状態に戻し（client_only_mod=false など）、サーバー一覧に通常表示します。自動検出（推奨）：クライアント不要な Mod のみ非表示にし、all_clients_require_mod=true はスキップします。どのモードも modoverrides.lua から Mod を削除しません。切り替えは即時反映され、ワールド起動・Mod 設定保存・Mod 更新時にも再適用されます。",
+  "mod.hideMode.saved": "Mod 非表示モードを切り替えました：{{mode}}",
+  "mod.hideMode.error": "Mod 非表示モードの切り替えに失敗しました"
 }

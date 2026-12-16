@@ -237,7 +237,7 @@
   "mod.author": "作者",
   "mod.version": "版本",
   "mod.lasttime": "最后更新",
-  "mod.tips1": "请先启动世界，mod 将自动下载，UGC 模块将优先读取。右上角选择「全部世界（同步修改）」后，保存、开关和删除都会同步到所有世界；选择单个世界时只修改该世界。启动世界前会自动隐藏客户端不需要下载的模组（铁律：只改 modinfo 的隐藏字段，不从 modoverrides 删除模组）。 保存模组配置或更新模组后也会立即自动隐藏。",
+  "mod.tips1": "请先启动世界，mod 将自动下载，UGC 模块将优先读取。右上角选择「全部世界（同步修改）」后，保存、开关和删除都会同步到所有世界；选择单个世界时只修改该世界。启动世界前会自动隐藏客户端不需要下载的模组（铁律：只改 modinfo 的隐藏字段，不从 modoverrides 删除模组）。 保存模组配置或更新模组后也会立即自动隐藏。 右上角「模组隐藏」可在 隐藏 / 不隐藏 / 自动检测 之间切换，切换后立即生效。",
   "mod.allWorlds": "全部世界（同步修改）",
   "mod.tips2": "是否更新所有mod配置",
   "mod.tips3": "手动上传modinfo.lua文件。由于服务器网络问题，mod常常下载失败，此时可以将本地模块modinfo上传到服务器。",
@@ -1095,6 +1095,11 @@
   "panel.rollback": "回档",
   "mod.ugc.level": "世界",
   "cluster.tooltip.cluster_language": "服务器内信息使用的语言，如人物台词等。",
-  "setting.dstConfig.hide_mods": "自动隐藏模组（纯净无 Mod 服务器）",
-  "setting.dstConfig.hide_mods.tooltip": "开启后，面板在启动世界、保存模组配置以及下载/更新模组后，会自动把所有非客户端必需模组的 modinfo.lua 设为 client_only_mod = true、server_only_mod = false、server_filter_tags = {}；不会从 modoverrides.lua 删除模组，并会跳过 all_clients_require_mod = true 的客户端必需模组。关闭后不再自动应用，但已经写入的隐藏字段不会自动还原。"
+  "mod.hideMode.label": "模组隐藏",
+  "mod.hideMode.hide": "隐藏",
+  "mod.hideMode.off": "不隐藏",
+  "mod.hideMode.auto": "自动检测",
+  "mod.hideMode.tooltip": "隐藏：强制隐藏所有模组（包括 all_clients_require_mod=true，客户端必需模组可能因此缺失，慎用）。不隐藏：把模组恢复为可见（client_only_mod=false 等），正常显示在服务器列表。自动检测（推荐）：只隐藏非客户端必需模组，跳过 all_clients_require_mod=true。三种模式都不会从 modoverrides.lua 删除模组，切换后立即生效，并在启动世界/保存模组配置/更新模组时重新应用。",
+  "mod.hideMode.saved": "模组隐藏模式已切换为：{{mode}}",
+  "mod.hideMode.error": "切换模组隐藏模式失败"
 }

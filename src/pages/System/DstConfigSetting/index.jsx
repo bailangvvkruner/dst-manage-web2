@@ -11,7 +11,7 @@ import {
     Space,
     Typography,
     Tooltip,
-    Alert, Card, Switch
+    Alert, Card
 } from 'antd';
 import {useTranslation} from "react-i18next";
 import i18next from "../../../locales/i18n.tsx";
@@ -389,14 +389,6 @@ export default () => {
                                 }
                             />
                         )}
-                        <Form.Item
-                            label={t('setting.dstConfig.hide_mods')}
-                            name="hide_mods"
-                            valuePropName="checked"
-                            tooltip={t('setting.dstConfig.hide_mods.tooltip')}
-                        >
-                            <Switch />
-                        </Form.Item>
                         <Form.Item
                             wrapperCol={{
                                 span: 24,

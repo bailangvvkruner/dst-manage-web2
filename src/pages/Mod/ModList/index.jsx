@@ -1,11 +1,12 @@
 import React, {useEffect, useRef, useState} from 'react';
 import _ from "lodash";
-import {Row, Col, Button, Space, Tooltip, message, Alert, Popconfirm, Spin, Select} from 'antd';
+import {Row, Col, Button, Space, Tooltip, message, Alert, Popconfirm, Spin, Select, Segmented} from 'antd';
 import {useNavigate, useParams} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {format} from "lua-json";
 
 import {updateModinfosApi} from '../../../api/modApi.jsx';
+import {readDstConfigSync, writeDstConfigSync} from '../../../api/dstConfigApi.jsx';
 import ModItem from "./ModItem/index.jsx";
 import ModConfigOptions from "../ModConfigOptions/index.jsx";
 import {useLevelsStore} from "../../../store/useLevelsStore";
@@ -31,6 +32,42 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
     const modListRef = useRef(modList)
     const levelsRef = useRef(levels)
     const [showModTips1Alert, setShowModTips1Alert] = useState(true)
+    const [hideMode, setHideMode] = useState('auto')
+    const [hideModeSaving, setHideModeSaving] = useState(false)
+
+    useEffect(() => {
+        readDstConfigSync()
+            .then(resp => {
+                if (resp && resp.code === 200 && resp.data) {
+                    setHideMode(resp.data.hide_mods || 'auto')
+                }
+            })
+            .catch(() => {})
+    }, [])
+
+    const handleHideModeChange = async (mode) => {
+        if (mode === hideMode) return
+        setHideModeSaving(true)
+        try {
+            const cfgResp = await readDstConfigSync()
+            if (!cfgResp || cfgResp.code !== 200 || !cfgResp.data) {
+                message.error(t('mod.hideMode.error'))
+                return
+            }
+            const saveResp = await writeDstConfigSync({...cfgResp.data, hide_mods: mode})
+            if (saveResp && saveResp.code === 200) {
+                setHideMode(mode)
+                const label = mode === 'hide' ? t('mod.hideMode.hide') : (mode === 'off' ? t('mod.hideMode.off') : t('mod.hideMode.auto'))
+                message.success(t('mod.hideMode.saved', {mode: label}))
+            } else {
+                message.warning((saveResp && saveResp.msg) || t('mod.hideMode.error'))
+            }
+        } catch (e) {
+            message.error(t('mod.hideMode.error'))
+        } finally {
+            setHideModeSaving(false)
+        }
+    }
 
     const changeMod = (mod) => {
         const _mod = _.cloneDeep(mod);
@@ -262,7 +299,7 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
 
     return (
         <div translate="no">
-            <Spin spinning={confirmLoading}>
+            <Spin spinning={confirmLoading || hideModeSaving}>
                 {showModTips1Alert && (
                     <div style={{
                         paddingBottom: 8
@@ -290,6 +327,22 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
                         </div>
                     </>}
                     <Space size={16} wrap>
+                        <Tooltip title={t('mod.hideMode.tooltip')}>
+                            <Space size={8} align="center">
+                                <span>{t('mod.hideMode.label')}</span>
+                                <Segmented
+                                    size="small"
+                                    value={hideMode}
+                                    disabled={hideModeSaving}
+                                    onChange={handleHideModeChange}
+                                    options={[
+                                        {value: 'hide', label: t('mod.hideMode.hide')},
+                                        {value: 'off', label: t('mod.hideMode.off')},
+                                        {value: 'auto', label: t('mod.hideMode.auto')},
+                                    ]}
+                                />
+                            </Space>
+                        </Tooltip>
                         <Button type="primary" onClick={() => saveModConfig()}>{t('mod.save')}</Button>
                         <Popconfirm
                             title={t('mod.tips2')}
