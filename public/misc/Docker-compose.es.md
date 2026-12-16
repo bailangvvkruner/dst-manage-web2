@@ -7,7 +7,7 @@ Esta rama usa una imagen **Debian 12 (bookworm-slim)** con `bin=132` por defecto
 ```yaml
 services:
   dst-admin-go:
-    image: dst-admin-go:local-1.6.4-debian
+    image: dst-admin-go:latest
     container_name: dst-admin-go
     init: true
     network_mode: host
