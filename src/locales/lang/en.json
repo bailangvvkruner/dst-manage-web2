@@ -237,7 +237,7 @@
   "mod.author": "author",
   "mod.version": "version",
   "mod.lasttime": "lasttime",
-  "mod.tips1": "Please start the world first; mods will be downloaded automatically and the UGC module will be preferred. Select \"All worlds (sync changes)\" at the top right to apply saving, toggling and deleting to every world; selecting a single world only changes that world.",
+  "mod.tips1": "Please start the world first; mods will be downloaded automatically and the UGC module will be preferred. Select \"All worlds (sync changes)\" at the top right to apply saving, toggling and deleting to every world; selecting a single world only changes that world. Before starting a world, the panel automatically hides mods that clients do not require (iron rule: only edit the hidden flags in modinfo; never remove the mod from modoverrides).",
   "mod.allWorlds": "All worlds (sync changes)",
   "mod.tips2": "Whether to update all mod configurations",
   "mod.tips3": "Manually upload the modifo.lua file. Due to server network problems, mods often fail to download. In this case, you can upload the local module modinfo to the server.",

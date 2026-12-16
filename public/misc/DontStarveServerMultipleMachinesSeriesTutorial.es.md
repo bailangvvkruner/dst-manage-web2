@@ -1,114 +1,77 @@
-# Tutorial: enlazar varios servidores de Don't Starve Together - así de sencillo
+# Tutorial: enlazar varios servidores de Don't Starve Together
 
-> El siguiente tutorial es de propósito general
+Cuando una sola máquina no puede con varios mundos, reparte los mundos entre varias máquinas: el mundo principal en un servidor público y los secundarios en red local/otras máquinas.
 
-## Introducción
+> Regla de hierro para ocultar mods: todos los mundos de todas las máquinas deben aplicar la misma regla. Solo cambia en `modinfo.lua` a `client_only_mod = true`, `server_only_mod = false`, `server_filter_tags = {}`; **nunca** borres el mod de `modoverrides.lua` y cubre todas las copias (`mods/`, `ugc_mods/` de cada shard y caché de Workshop). El panel nuevo lo aplica automáticamente antes de iniciar cada mundo (`internal/service/modhide`); los mods con `all_clients_require_mod = true` se omiten. Tras arrancar, `KnownModIndex:GetServerModNames()` debe estar vacío en cada shard y el log debe seguir mostrando `Loading mod:`; en shards con LuaJIT de 32 bits confirma `[luajit] current vm type: jit`.
 
-Cuando el rendimiento de nuestro servidor en la nube no da para abrir dos mundos o más, podemos repartir la carga entre varios servidores; los servidores secundarios pueden ser tanto locales como en la nube.
+El puerto **master_port** del mundo principal debe abrirse en UDP; todos los mundos deben usar el mismo token de clúster.
 
-Como se muestra en la imagen:
+## Ejemplo de topología
+
+| Servidor | IP | Rol | IP pública |
+| --- | --- | --- | --- |
+| Mundo principal | 139.159.184.218 (ejemplo) | Master (superficie) | Necesaria |
+| Mundo secundario 1 | 192.168.9.203 (ejemplo) | Secundario (cueva) | No necesaria |
 
 ![Untitled](misc/images/DontStarveServerMultipleMachinesSeriesTutorial/Untitled.png)
 
-Podemos abrir un mundo de tres niveles, donde solo el mundo principal necesita estar en una IP pública; los demás mundos secundarios no necesitan estarlo.
+Con más de dos capas usa el mod 《多层世界选择器》; todos los `cluster_token.txt` deben coincidir y las versiones/mods deben ser lo más homogéneos posible.
 
-> 💡 Nota: el puerto de comunicación del mundo principal, **master_port**, necesita tener el puerto UDP abierto
+## Configuración del mundo principal
 
-## Ejemplo
+En el panel del servidor público, configuración de sala → `全部` → multinivel/red:
 
-Supongamos que necesitamos enlazar una máquina
-
-Ahora tenemos el mundo principal en **139.159.184.218**, y el mundo secundario 1 abierto localmente
-
-
-| Servidor        | ip              | Rol                       | ¿IP pública? |
-| ---------------- | --------------- | ------------------------- | ------------ |
-| Mundo principal  | 139.159.184.218 | Mundo principal (superficie) | Sí necesaria |
-| Mundo secundario 1 | 192.168.9.203 | Mundo secundario (cueva)   | No necesaria |
-
->💡 Nota: aquí solo se muestra un ejemplo de dos niveles; si son tres niveles o más, es necesario añadir el mod «Selector multi-nivel»
-> **Además, el token de todos los mundos debe ser el mismo**
-
-### Mundo principal
-
-Abrimos el panel del servidor en la nube (**mundo principal**), abrimos la configuración de la sala, pulsamos `Todos`, dentro de la configuración de mundos múltiples.
-
-- **IP de enlace: 0.0.0.0**
-- **IP del mundo principal: 139.159.184.218**
-
-Si necesitas cifrado, añade también la contraseña de comunicación, que debe coincidir en todos los mundos
+- IP de enlace: `0.0.0.0`
+- IP del mundo principal: IP pública (ejemplo `139.159.184.218`)
+- Abre UDP para `master_port`
+- Si usas contraseña de comunicación, debe coincidir en todos los mundos
 
 ![Untitled](misc/images/DontStarveServerMultipleMachinesSeriesTutorial/Untitled%201.png)
 
-### Mundo secundario
+## Configuración del mundo secundario
 
-Volvemos al panel local; aquí solo necesitamos modificar la IP de enlace y la IP del mundo principal
+En el panel local solo cambia IP de enlace e IP del mundo principal:
 
-- **IP de enlace: 127.0.0.1**
-- **IP del mundo principal: 139.159.184.218**
-
-Si necesitas cifrado, añade también la contraseña de comunicación, que debe coincidir en todos los mundos
+- IP de enlace: `127.0.0.1`
+- IP del mundo principal: IP pública (ejemplo `139.159.184.218`)
+- Contraseña de comunicación igual que el principal
 
 ![Untitled](misc/images/DontStarveServerMultipleMachinesSeriesTutorial/Untitled%202.png)
 
-### Inicio
+Cada máquina usa su propio `bin` (`bin=132` para LuaJIT x86 de 32 bits) y debe tener el juego con LuaJIT instalado; el panel ocultará los mods antes de arrancar.
 
-Inicia en este orden: **mundo principal → mundo secundario 1 → …**
+## Orden de inicio
 
-Al iniciar el mundo principal, su log muestra
+Inicia **mundo principal → secundario 1 → …**.
 
-```go
-[00:00:37]: Validating portal[4] <-> <nil>[4] (inactive)	
-[00:00:37]: Validating portal[5] <-> <nil>[5] (inactive)	
-[00:00:37]: Validating portal[6] <-> <nil>[6] (inactive)	
-[00:00:37]: Validating portal[7] <-> <nil>[7] (inactive)	
-[00:00:37]: Validating portal[8] <-> <nil>[8] (inactive)	
-[00:00:37]: Validating portal[9] <-> <nil>[9] (inactive)	
-[00:00:37]: Validating portal[10] <-> <nil>[10] (inactive)	
-[00:00:37]: Server registered via geo DNS in ap-southeast-1
-[00:00:37]: Sim paused
+Log del principal:
+
+```text
+Validating portal[10] <-> <nil>[10] (inactive)
+Server registered via geo DNS in ap-southeast-1
+Sim paused
 ```
 
-Al iniciar el mundo secundario 1
+El secundario indica conexión correcta con:
 
-```go
-[00:00:46]: World 1 is now connected	
-[00:00:46]: Telling Client our new session identifier: 30A50CF48D381EF6
-
-[00:00:46]: [SyncWorldSettings] recieved world settings from master shard.	true		
-[00:00:46]: [SyncWorldSettings] applying hunger = default from master shard.	
-[00:00:46]: [SyncWorldSettings] applying basicresource_regrowth = none from master shard.	
-[00:00:46]: Validating portal[10] <-> 1[10] (active)	
-[00:00:46]: Validating portal[1] <-> 1[1] (active)	
-[00:00:46]: Validating portal[9] <-> 1[9] (active)	
-[00:00:46]: Validating portal[8] <-> 1[8] (active)	
-[00:00:46]: Validating portal[2] <-> 1[2] (active)	
-[00:00:46]: Validating portal[5] <-> 1[5] (active)	
-[00:00:46]: Validating portal[4] <-> 1[4] (active)	
-[00:00:46]: Validating portal[3] <-> 1[3] (active)	
-[00:00:46]: Validating portal[6] <-> 1[6] (active)	
-[00:00:46]: Validating portal[7] <-> 1[7] (active)	
-[00:00:47]: [Shard] secondary shard LUA is now ready!
-[00:00:47]: Sim paused
+```text
+[Shard] secondary shard LUA is now ready!
+Sim paused
 ```
-
-**[00:00:47]: [Shard] secondary shard LUA is now ready! significa que la conexión con el mundo principal se realizó correctamente**
-
-Ya está listo: ahora vamos a consultar el servidor, ver el nombre de la sala actual, pulsar en el número de niveles y comprobar si los mundos ya están conectados
 
 ![Untitled](misc/images/DontStarveServerMultipleMachinesSeriesTutorial/Untitled%203.png)
 
-Ahora vamos a enlazar todos los servidores y jugar juntos; solo hace falta un servidor en la nube, el resto pueden ser equipos locales
+Comprueba en la consulta de servidores que todos los mundos están conectados.
 
-## Notas importantes
+## Notas importantes (regla de hierro incluida)
 
-1. Todos los mods de los distintos mundos (mods de misiones, "cinco casillas" y similares) deben mantenerse lo más idénticos posible; si no coinciden, se pueden producir pérdidas o errores al cambiar de mundo
-2. El token usado al iniciar todos los mundos debe ser exactamente el mismo, es decir, el contenido del archivo `cluster_token.txt` debe coincidir
-3. Si se actualiza el juego base, el juego base de todos los mundos también debe actualizarse
-4. Añadir o quitar mods también requiere modificar y reiniciar el servicio en todos los mundos por igual
-5. En los mundos secundarios no se puede abrir el cuerpo celeste (no se puede iniciar la aventura lunar)
-6. En los mundos secundarios no se puede cambiar de personaje
+1. Mantén los mods iguales en todos los mundos (mods de misiones, cinco casillas, etc.); si no, pueden perderse objetos o dar errores al cambiar de mundo.
+2. Todos los `cluster_token.txt` deben ser iguales; confirma que cada máquina ocultó sus mods automáticamente y que siguen cargando.
+3. Al actualizar el juego hay que actualizar todas las máquinas; tras actualizar, ejecuta en cada una `install-luajit.sh --repair --hide --selftest --no-set-bin` o `Mod/install_linux.sh`.
+4. Añadir/quitar mods requiere modificar y reiniciar todos los mundos; no borres entradas de `modoverrides.lua` para “ocultar”.
+5. Los mundos secundarios no pueden abrir el celestial ni cambiar de personaje.
+6. Tras arrancar, verifica `KnownModIndex:GetServerModNames()` vacío, log con `Loading mod:` y `current vm type: jit` en shards de 32 bits.
 
 ## Referencias
 
-1. [https://atjiu.github.io/dstmod-tutorial/#/multi_dedicated_server](https://atjiu.github.io/dstmod-tutorial/#/multi_dedicated_server)
+- https://atjiu.github.io/dstmod-tutorial/#/multi_dedicated_server

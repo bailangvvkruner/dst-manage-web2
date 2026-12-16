@@ -1,5 +1,9 @@
 # 性能补丁接入约定 v1
 
+> **适用分支说明**：本分支的 32 位 Linux 镜像默认启动模式是 `bin=132`（32 位 LuaJIT x86）；本文的性能补丁约定仅支持 Linux x86-64 服务器与 `bin=164`/`bin=200` 模式，32 位模式不会加载该补丁。
+>
+> **模组隐藏铁律**：使用任何服务器功能模组时，模组列表仍需保持“纯净无 mod”：只改 `modinfo.lua` 的 `client_only_mod = true`、`server_only_mod = false`、`server_filter_tags = {}`，**不要**从 `modoverrides.lua` 删除模组；面板每次启动世界前会自动、幂等地覆盖本地 `mods/`、所有分片 `ugc_mods/` 与工坊缓存副本，并跳过 `all_clients_require_mod = true` 的模组。启动后必须确认 `KnownModIndex:GetServerModNames()` 为空，同时日志仍有 `Loading mod:` 和 LuaJIT 的 `current vm type: jit`。
+
 本说明供 Linux x86-64 饥荒专服性能补丁接入面板使用。面板只读取共享库中的 ELF 数据，不执行库来获取元数据。下文示例字段仅用于演示；补丁作者必须自行实现对应的配置解析与功能。
 
 ## 1. 发布包与安装位置

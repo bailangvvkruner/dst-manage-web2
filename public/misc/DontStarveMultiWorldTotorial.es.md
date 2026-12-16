@@ -1,55 +1,64 @@
-# Tutorial: crear un mundo multi-nivel en el panel dst-admin-go
+# Tutorial: crear un mundo multinivel en el panel dst-admin-go
 
-Activar un mundo multi-nivel es algo muy sencillo en este panel: puedes añadir o quitar niveles libremente, y la interfaz está adaptada al mod de selector multi-nivel.
+Crear varios mundos (Master + varios Caves/secundarios) en el panel solo requiere añadir mundos, configurar el selector multinivel e iniciar todos los mundos. La imagen Linux de 32 bits con LuaJIT usa `bin=132` por defecto y funciona igual.
 
-**A continuación, como ejemplo, vamos a crear un mundo de tres niveles: un bosque y dos cuevas**
+> Regla de hierro para ocultar mods: antes de iniciar el mundo, el panel aplica automáticamente `client_only_mod = true`, `server_only_mod = false` y `server_filter_tags = {}` a los mods que los clientes no necesitan, en todas las copias (`mods/`, `ugc_mods/` de cada shard y caché de Workshop). **No** borres mods de `modoverrides.lua` para “ocultarlos”; los mods con `all_clients_require_mod = true` no se ocultan. Tras arrancar, `KnownModIndex:GetServerModNames()` debe devolver 0 mods y el log debe seguir mostrando `Loading mod:`. Más detalles en `docs/mod-hiding.md` del repositorio del backend.
+
+**Ejemplo: un bosque + dos cuevas (3 mundos).**
 
 ## 1. Añadir mundos
 
-Añade dos mundos (el puerto, el id de mundo y el orden de nombres ya vienen configurados por defecto)
+En configuración de la sala → configuración multinivel, añade dos mundos. El panel ya asigna puertos, ID y nombres en orden; solo confirma que no haya conflictos.
 
 ![Untitled](misc/images/DontStarveMultiWorldTotorial/Untitled.png)
 
-Así se ve la interfaz una vez añadidos
+Interfaz tras añadirlos:
 
 ![Untitled](misc/images/DontStarveMultiWorldTotorial/Untitled%201.png)
 
-## 2. Configurar el selector multi-nivel
+## 2. Configurar el selector multinivel
 
-Ahora configura el selector multi-nivel. Siguiendo la configuración de abajo, define el id de mundo, la categoría y la distribución de tráfico, y pulsa guardar; esto añadirá el mod de selección multi-nivel.
+Abre la configuración del selector multinivel, completa ID de mundo, categoría, shard, etc. y guarda. El panel añadirá/activará el mod selector. El selector de mundo superior también permite “Todos los mundos (sincronizar)” para guardar cambios en todos a la vez.
 
 ![Untitled](misc/images/DontStarveMultiWorldTotorial/Untitled%202.png)
 
-## 3. Iniciar los mundos
+## 3. Iniciar todos los mundos
 
-Ahora vamos a iniciar todos los mundos
+Pulsa “iniciar todos los mundos”. En el log debe aparecer el mod multinivel y la conexión de shards:
 
-```go
-[00:00:12]: Mod: workshop-1754389029 (多层世界选择器)	Loading modworldgenmain.lua	
-[00:00:12]: Mod: workshop-1754389029 (多层世界选择器)	  Mod had no modworldgenmain.lua. Skipping.	
-[00:00:12]: Mod: workshop-1754389029 (多层世界选择器)	Loading modmain.lua	
+```text
+Mod: workshop-1754389029 (多层世界选择器)	Loading modmain.lua
+[Shard] Secondary shard 洞穴2(3) connected: [LAN] 127.0.0.1
+[Shard] Secondary 洞穴2(3) ready!
+World 3 is now connected
+[SyncWorldSettings] Resyncing master world option ... to secondary shards.
 ```
 
-Veremos que el mod "Selector de mundo multi-nivel" ya se está cargando
+Confirma también que LuaJIT de 32 bits sigue activo:
+
+```text
+Mode: 32-bit
+AppVersion::GetArchitecture() x32
+[luajit] current vm type: jit target vm type: jit
+```
 
 ![Untitled](misc/images/DontStarveMultiWorldTotorial/Untitled%203.png)
 
-Cuando veas el siguiente contenido, significa que ya está todo listo
+## 4. Comprobar el número de mundos en línea
 
-```go
-[00:00:37]: [SyncWorldSettings] Resyncing master world option dropeverythingondespawn = default to secondary shards.	
-[00:00:42]: [Shard] Secondary shard 洞穴2(3) connected: [LAN] 127.0.0.1
-[00:00:44]: [Shard] Secondary 洞穴2(3) ready!
-[00:00:44]: World 3 is now connected	
-
-[00:00:44]: [SyncWorldSettings] Resyncing master world option ghostsanitydrain = always to secondary shards.	
-[00:00:44]: [SyncWorldSettings] Resyncing master world option darkness = default to secondary shards.	
-[00:00:44]: [SyncWorldSettings] Resyncing master world option resettime = default to secondary shards.	
-ncWorldSettings] Resyncing master world option dropeverythingondespawn = default to secondary shards.	
-```
-
-## 4. Usa el panel para consultar el servidor en línea y comprobar que el número de niveles coincide
-
-Si el número de mundos es 2, significa que ya está completamente configurado
+Abre la página de consulta de servidores y verifica que el número de capas/niveles coincide (2 shards secundarios + 1 principal = 3).
 
 ![Untitled](misc/images/DontStarveMultiWorldTotorial/Untitled%204.png)
+
+## 5. Verificar la ocultación de mods (regla de hierro)
+
+Envía a la consola screen de cada shard:
+
+```lua
+local t=KnownModIndex:GetServerModNames()
+local n=0
+for _ in pairs(t) do n=n+1 end
+print("MODTEST mods="..n.." list="..table.concat(t,","))
+```
+
+Todos los shards deben mostrar `MODTEST mods=0 list=`, mientras el log sigue mostrando `Loading mod:` y `[luajit] current vm type: jit`.
