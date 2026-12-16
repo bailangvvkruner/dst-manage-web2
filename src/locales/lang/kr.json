@@ -237,7 +237,7 @@
   "mod.author": "작성자",
   "mod.version": "버전",
   "mod.lasttime": "마지막 시간",
-  "mod.tips1": "먼저 월드를 시작하세요. 모드는 자동으로 다운로드되며 UGC 모듈을 우선 사용합니다. 오른쪽 위에서 '모든 월드(동기화)'를 선택하면 저장, 켜기/끄기, 삭제가 모든 월드에 동기화됩니다. 개별 월드를 선택하면 해당 월드만 변경됩니다. 월드를 시작하기 전에 클라이언트가 필요로 하지 않는 모드는 자동으로 숨겨집니다(철칙: modinfo의 숨김 필드만 수정하고 modoverrides에서 모드를 삭제하지 마세요).",
+  "mod.tips1": "먼저 월드를 시작하세요. 모드는 자동으로 다운로드되며 UGC 모듈을 우선 사용합니다. 오른쪽 위에서 '모든 월드(동기화)'를 선택하면 저장, 켜기/끄기, 삭제가 모든 월드에 동기화됩니다. 개별 월드를 선택하면 해당 월드만 변경됩니다. 월드를 시작하기 전에 클라이언트가 필요로 하지 않는 모드는 자동으로 숨겨집니다(철칙: modinfo의 숨김 필드만 수정하고 modoverrides에서 모드를 삭제하지 마세요). 모드 설정 저장이나 업데이트 시에도 즉시 숨김이 적용됩니다.",
   "mod.allWorlds": "모든 월드(동기화)",
   "mod.tips2": "모든 모드 구성을 업데이트하시겠습니까?",
   "mod.tips3": "modinfo.lua 파일을 수동으로 업로드합니다. 서버 네트워크 문제로 인해 모드 다운로드가 실패하는 경우 로컬 모듈의 modinfo를 서버로 업로드할 수 있습니다.",
@@ -1080,5 +1080,7 @@
   "begin.init.error": "데이터 초기화에 실패했습니다",
   "panel.rollback": "롤백",
   "mod.ugc.level": "월드",
-  "cluster.tooltip.cluster_language": "서버 내 정보(캐릭터 대사 등)에 사용되는 언어입니다."
+  "cluster.tooltip.cluster_language": "서버 내 정보(캐릭터 대사 등)에 사용되는 언어입니다.",
+  "setting.dstConfig.hide_mods": "모드 자동 숨김(클린 무모드 서버)",
+  "setting.dstConfig.hide_mods.tooltip": "활성화하면 월드 시작 전, 모드 설정 저장 후, 모드 다운로드/업데이트 후에 클라이언트가 필요로 하지 않는 모든 모드의 modinfo.lua에 client_only_mod = true, server_only_mod = false, server_filter_tags = {}를 자동 적용합니다. modoverrides.lua에서 모드를 삭제하지 않으며 all_clients_require_mod = true인 모드는 건너뜁니다. 비활성화하면 자동 적용이 중지되지만 이미 기록된 숨김 필드는 자동으로 되돌아가지 않습니다."
 }

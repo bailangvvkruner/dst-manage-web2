@@ -237,7 +237,7 @@
   "mod.author": "autor",
   "mod.version": "versión",
   "mod.lasttime": "última actualización",
-  "mod.tips1": "Inicia primero el mundo; los mods se descargarán automáticamente y se priorizará el módulo UGC. Selecciona «Todos los mundos (sincronizar)» arriba a la derecha para que guardar, activar y eliminar se aplique a todos los mundos; con un solo mundo solo se modifica ese mundo. Antes de iniciar un mundo, el panel oculta automáticamente los mods que los clientes no necesitan (regla de hierro: solo edita los campos ocultos de modinfo; nunca quites el mod de modoverrides).",
+  "mod.tips1": "Inicia primero el mundo; los mods se descargarán automáticamente y se priorizará el módulo UGC. Selecciona «Todos los mundos (sincronizar)» arriba a la derecha para que guardar, activar y eliminar se aplique a todos los mundos; con un solo mundo solo se modifica ese mundo. Antes de iniciar un mundo, el panel oculta automáticamente los mods que los clientes no necesitan (regla de hierro: solo edita los campos ocultos de modinfo; nunca quites el mod de modoverrides). Guardar la configuración de mods o actualizar mods también aplica la ocultación de inmediato.",
   "mod.allWorlds": "Todos los mundos (sincronizar)",
   "mod.tips2": "Actualizar todas las configuraciones de mods",
   "mod.tips3": "Sube manualmente el archivo modinfo.lua. Debido a problemas de red del servidor, los mods a menudo fallan al descargarse; en ese caso puedes subir el modinfo del módulo local al servidor.",
@@ -1080,5 +1080,7 @@
   "begin.init.error": "Error al inicializar los datos",
   "panel.rollback": "Restaurar",
   "mod.ugc.level": "Mundo",
-  "cluster.tooltip.cluster_language": "Idioma utilizado para la información dentro del servidor, como los diálogos de los personajes."
+  "cluster.tooltip.cluster_language": "Idioma utilizado para la información dentro del servidor, como los diálogos de los personajes.",
+  "setting.dstConfig.hide_mods": "Ocultar mods automáticamente (servidor sin mods)",
+  "setting.dstConfig.hide_mods.tooltip": "Cuando está activado, el panel aplica client_only_mod = true, server_only_mod = false y server_filter_tags = {} en todas las copias de modinfo.lua de los mods no requeridos por clientes antes de iniciar el mundo, al guardar la configuración de mods y al descargar/actualizar mods. Nunca elimina mods de modoverrides.lua y omite los que tienen all_clients_require_mod = true. Al desactivarlo deja de aplicarse, pero los campos ya escritos no se revierten automáticamente."
 }

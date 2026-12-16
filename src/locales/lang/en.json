@@ -237,7 +237,7 @@
   "mod.author": "author",
   "mod.version": "version",
   "mod.lasttime": "lasttime",
-  "mod.tips1": "Please start the world first; mods will be downloaded automatically and the UGC module will be preferred. Select \"All worlds (sync changes)\" at the top right to apply saving, toggling and deleting to every world; selecting a single world only changes that world. Before starting a world, the panel automatically hides mods that clients do not require (iron rule: only edit the hidden flags in modinfo; never remove the mod from modoverrides).",
+  "mod.tips1": "Please start the world first; mods will be downloaded automatically and the UGC module will be preferred. Select \"All worlds (sync changes)\" at the top right to apply saving, toggling and deleting to every world; selecting a single world only changes that world. Before starting a world, the panel automatically hides mods that clients do not require (iron rule: only edit the hidden flags in modinfo; never remove the mod from modoverrides). Saving mod settings or updating mods applies hiding immediately too.",
   "mod.allWorlds": "All worlds (sync changes)",
   "mod.tips2": "Whether to update all mod configurations",
   "mod.tips3": "Manually upload the modifo.lua file. Due to server network problems, mods often fail to download. In this case, you can upload the local module modinfo to the server.",
@@ -1094,5 +1094,7 @@
   "begin.init.error": "Failed to initialize data",
   "panel.rollback": "Rollback",
   "mod.ugc.level": "World",
-  "cluster.tooltip.cluster_language": "The language used for in-server information, such as character dialogue."
+  "cluster.tooltip.cluster_language": "The language used for in-server information, such as character dialogue.",
+  "setting.dstConfig.hide_mods": "Auto-hide mods (clean no-mods server)",
+  "setting.dstConfig.hide_mods.tooltip": "When enabled, before starting a world, after saving mod settings, and after downloading/updating mods, the panel sets client_only_mod = true, server_only_mod = false and server_filter_tags = {} in every modinfo.lua copy of non-client-required mods. It never removes mods from modoverrides.lua and skips mods with all_clients_require_mod = true. When disabled, auto-hiding stops applying, but flags already written are not reverted automatically."
 }
