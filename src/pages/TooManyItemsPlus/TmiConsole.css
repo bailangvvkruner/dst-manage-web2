@@ -1,0 +1,96 @@
+.tmi-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.tmi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.tmi-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 8px 10px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    background: rgba(128, 128, 128, 0.03);
+}
+
+.tmi-card:hover {
+    border-color: #1677ff;
+    box-shadow: 0 2px 10px rgba(22, 119, 255, 0.16);
+    background: rgba(22, 119, 255, 0.05);
+}
+
+.tmi-icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(128, 128, 128, 0.1);
+}
+
+.tmi-icon img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.tmi-icon-placeholder {
+    font-size: 14px;
+    opacity: 0.65;
+    font-weight: 600;
+}
+
+.tmi-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.tmi-name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tmi-prefab {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    opacity: 0.65;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tmi-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: 2px;
+}
+
+.tmi-tags .ant-tag {
+    margin-inline-end: 2px;
+    font-size: 11px;
+    line-height: 16px;
+    padding: 0 4px;
+}
+
+.tmi-automation-list {
+    margin-top: 8px;
+}

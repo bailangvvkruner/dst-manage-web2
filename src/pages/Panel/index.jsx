@@ -57,7 +57,7 @@ const Panel = () => {
         },
         {
             key: '3',
-            label: 'TooManyItemsPlus',
+            label: t('panel.tmi'),
             children: <TooManyItemsPlus />,
         },
         {

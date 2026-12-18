@@ -20,6 +20,16 @@ const categoryKeys: Record<string, string> = {
     itemlist_magic: 'magic',
     itemlist_props: 'props',
     itemlist_ore: 'ore',
+    itemlist_event: 'event',
+    itemlist_follower: 'follower',
+    itemlist_natural: 'natural',
+    itemlist_ocean: 'ocean',
+    itemlist_puppet: 'puppet',
+    itemlist_sculpture: 'sculpture',
+    itemlist_rot: 'rot',
+    itemlist_beta: 'beta',
+    itemlist_limited: 'limited',
+    itemlist_mod: 'mod',
 };
 
 // Translates an itemlist_* category key into the current UI language. Falls
