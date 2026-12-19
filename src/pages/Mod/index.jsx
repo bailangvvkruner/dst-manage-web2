@@ -90,6 +90,13 @@ export default () => {
         await initModConfigList(modoverrides, newModDataList, setmodList, defaultConfigOptionsRef, modConfigOptionsRef)
     }
 
+    function isConfigTitleOption(item) {
+        return Array.isArray(item?.options)
+            && item.options.length === 1
+            && item.options[0]?.description === ''
+            && item.options[0]?.data === item?.default
+    }
+
     async function initModConfigList(modoverrides, subscribeModList, setModList, defaultConfigOptionsRef, modConfigOptionsRef) {
         const workshopMap = parseModoverrides(modoverrides);
         //console.log("workshopMap", workshopMap)
@@ -122,7 +129,8 @@ export default () => {
             if (typeof options === 'object' && options !== undefined && options !== null) {
                 const defaultOptions = {}
                 options?.forEach((item) => {
-                    if (item.default !== '' && item.name !== "null" && item.name !== undefined) {
+                    if (!item || isConfigTitleOption(item)) return
+                    if (item.default !== '' && item.default !== undefined && item.name !== "null" && item.name !== undefined && item.name !== null) {
                         defaultOptions[item.name] = item.default
                     }
                 })
@@ -147,11 +155,16 @@ export default () => {
                 // 已启用的模组使用 workshopMap 中当前的配置（即实际生效的配置）
                 if (!mod.enable) {
                     const defaultConfig = modOptions[modid] || {}
-                    const savedPreference = allPreferences[modid]
+                    const savedPreference = applyPreference(modid, allPreferences)
 
-                    if (savedPreference) {
-                        // 智能合并：保留新增的配置项，同时应用已保存的偏好
-                        const mergedConfig = applyPreference(modid, defaultConfig, savedPreference)
+                    if (savedPreference && typeof savedPreference === 'object') {
+                        // 智能合并：保留新增的配置项，同时应用已保存的偏好；只保留真实配置项，过滤标题和旧版遗留键。
+                        const mergedConfig = {...defaultConfig}
+                        Object.keys(defaultConfig).forEach((key) => {
+                            if (Object.prototype.hasOwnProperty.call(savedPreference, key)) {
+                                mergedConfig[key] = savedPreference[key]
+                            }
+                        })
                         workshopMap.set(modid, mergedConfig)
                     }
                 }

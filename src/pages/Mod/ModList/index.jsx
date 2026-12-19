@@ -89,46 +89,44 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
         try {
             const chooses = targetModList.filter(mod => mod.enable)
             const modids = chooses.map(mod => mod.modid)
-            const object = _.pick(modConfigOptionsRef.current, modids)
-            const object1 = {}
+            const defaultOptionsMap = modConfigOptionsRef.current || {}
+            const configuredOptionsMap = defaultConfigOptionsRef.current
+            const workShops = {}
             // eslint-disable-next-line no-restricted-syntax
             for (const id of modids) {
-                defaultConfigOptionsRef.current.get(id)
-                object1[id] = defaultConfigOptionsRef.current.get(id)
-            }
-            const workshopObject = _.merge({}, object, object1)
-            const workshopIdKeys = Object.keys(workshopObject)
-            const workShops = {}
-            workshopIdKeys.forEach(workshopId => {
-                if (workshopObject[workshopId] === undefined) {
-                    workshopObject[workshopId] = {}
-                }
-                let workshop
-                if (isWorkshopId(workshopId)) {
-                    workshop = `workshop-${workshopId}`
-                } else {
-                    workshop = workshopId
-                }
-                const options = workshopObject[workshopId]
+                const defaults = defaultOptionsMap[id]
+                const configured = configuredOptionsMap && typeof configuredOptionsMap.get === 'function'
+                    ? configuredOptionsMap.get(id)
+                    : undefined
+                // 配置可能来自持久化偏好或旧版本缓存，不能让它以 null/undefined 覆盖默认配置。
+                const options = _.merge(
+                    {},
+                    defaults && typeof defaults === 'object' ? defaults : {},
+                    configured && typeof configured === 'object' ? configured : {}
+                )
                 delete options.null
-                if (options !== undefined || options !== null) {
-                    Object.keys(options).map(k=>{
-                        if (options[k] === null || options[k] === undefined) {
-                            delete options[k]
-                        }
-                    })
+                Object.keys(options).forEach(k => {
+                    if (options[k] === null || options[k] === undefined) {
+                        delete options[k]
+                    }
+                })
+                let workshop
+                if (isWorkshopId(id)) {
+                    workshop = `workshop-${id}`
+                } else {
+                    workshop = id
                 }
                 workShops[workshop] = {
                     configuration_options: options,
                     enabled: true
                 }
-            })
-            console.log("结果",workShops)
+            }
+            console.log("结果", workShops)
             return format(workShops, {
                 singleQuote: false
             })
         } catch (error) {
-            console.log(error)
+            console.error(error)
             message.warning(t('mod.parse.error'), error.message)
             return "return { error }"
         }
@@ -174,6 +172,10 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
             return saveModConfig()
         }
         const modoverrides = formatModOverride()
+        if (modoverrides === "return { error }") {
+            message.warning(t('mod.parse.error'))
+            return false
+        }
         try {
             const latestLevels = await reFlushLevels(cluster)
             const newLevels = latestLevels.map(item=>{
