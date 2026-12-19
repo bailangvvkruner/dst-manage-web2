@@ -10,6 +10,22 @@ import OtherIOrder from "../../TooManyItemsPlus/OtherIOrder.tsx";
 
 const {TextArea} = Input;
 
+function quoteLuaString(s) {
+    let out = '"'
+    for (const ch of s) {
+        const code = ch.codePointAt(0)
+        if (ch === '\\') out += '\\\\'
+        else if (ch === '"') out += '\\"'
+        else if (ch === '\n') out += '\\n'
+        else if (ch === '\r') out += '\\r'
+        else if (ch === '\t') out += '\\t'
+        else if (code < 0x20) out += '\\' + String(code).padStart(3, '0')
+        else out += ch
+    }
+    out += '"'
+    return out
+}
+
 export default () => {
     const {t} = useTranslation()
     const levels = useLevelsStore((state) => state.levels)
@@ -41,6 +57,7 @@ export default () => {
 
     const [command, setCommand] = useState('');
     const [command2, setCommand2] = useState('');
+    const [chatMessage, setChatMessage] = useState('');
     const [spin, setSpin] = useState(false)
 
     const onchange = (e) => {
@@ -50,18 +67,30 @@ export default () => {
         setCommand2(e.target.value);
     };
 
-    const notHasLevels = levels?.length === 0
-    const [levelName, setLevelName] = useState(notHasLevels ? "" : levels[0]?.key)
+    const [levelName, setLevelName] = useState("")
+    const levelOptions = (levels || []).map(level => ({
+        value: level.key ?? level.uuid,
+        label: level.levelName || level.key || level.uuid,
+    }))
+
+    useEffect(() => {
+        if (levelOptions.length === 0) return
+        if (!levelName || !levelOptions.some(option => option.value === levelName)) {
+            setLevelName(levelOptions[0].value)
+        }
+    }, [levels])
+
+    const selectedLevel = levelName || levelOptions[0]?.value || ""
 
     function sendInstructOrder() {
         if (command === "") {
             message.warning(t('panel.command.required'))
             return
         }
-        console.log(levelName, command)
+        console.log(selectedLevel, command)
         setSpin(true)
         addHistory(command)
-        sendCommandApi("", levelName, command)
+        sendCommandApi("", selectedLevel, command)
             .then(resp => {
                 if (resp.code === 200) {
                     message.success(t('panel.command.send.success'))
@@ -77,17 +106,49 @@ export default () => {
             message.warning(t('panel.command.required'))
             return
         }
-        console.log(levelName, command2)
+        console.log(selectedLevel, command2)
         setSpin(true)
         const cmd = `c_announce"${command2}"`
         addHistory(command2)
-        sendCommandApi("", levelName, cmd)
+        sendCommandApi("", selectedLevel, cmd)
             .then(resp => {
                 if (resp.code === 200) {
                     message.success(t('panel.command.send.success'))
                 } else {
                     message.error(t('panel.command.send.error'))
                 }
+                setSpin(false)
+            })
+    }
+
+    function sendPlayerChat() {
+        const text = chatMessage.trim()
+        if (text === "") {
+            message.warning(t('panel.command.required'))
+            return
+        }
+        if (/[\r\n]/.test(text)) {
+            message.warning(t('panel.remote.chat.noNewline'))
+            return
+        }
+        if (Array.from(text).length > 150) {
+            message.warning(t('panel.remote.chat.tooLong'))
+            return
+        }
+        setSpin(true)
+        const cmd = `TheNet:Say(${quoteLuaString(text)})`
+        sendCommandApi("", selectedLevel, cmd)
+            .then(resp => {
+                if (resp.code === 200 && resp.msg === 'success') {
+                    message.success(t('panel.command.send.success'))
+                    setChatMessage('')
+                } else {
+                    message.error(resp.msg === 'game server is not running' ? t('panel.remote.chat.notRunning') : (resp.msg || t('panel.command.send.error')))
+                }
+                setSpin(false)
+            })
+            .catch(() => {
+                message.error(t('panel.command.send.error'))
                 setSpin(false)
             })
     }
@@ -104,17 +165,12 @@ export default () => {
             <Spin spinning={spin} tip={t('panel.command.sending')}>
                 <Space size={8}>
                     <Select
-                        defaultValue={notHasLevels ? "" : levels[0].levelName}
+                        value={selectedLevel || undefined}
                         style={{
                             width: 120,
                         }}
                         onChange={handleChange}
-                        options={levels.map(level => {
-                            return {
-                                value: level.key,
-                                label: level.levelName,
-                            }
-                        })}
+                        options={levelOptions}
                     />
                 </Space>
                 <br/><br/>
@@ -129,17 +185,12 @@ export default () => {
 
                 <Space size={8}>
                     <Select
-                        defaultValue={notHasLevels ? "" : levels[0].levelName}
+                        value={selectedLevel || undefined}
                         style={{
                             width: 120,
                         }}
                         onChange={handleChange}
-                        options={levels.map(level => {
-                            return {
-                                value: level.key,
-                                label: level.levelName,
-                            }
-                        })}
+                        options={levelOptions}
                     />
                 </Space>
                 <br/><br/>
@@ -147,6 +198,35 @@ export default () => {
                 <br/><br/>
                 <Button type="primary" onClick={() => SentBroad()}>
                     {t('panel.remote.send.message')}
+                </Button>
+
+                <Divider/>
+
+                <Space size={8}>
+                    <Select
+                        value={selectedLevel || undefined}
+                        style={{
+                            width: 120,
+                        }}
+                        onChange={handleChange}
+                        options={levelOptions}
+                    />
+                </Space>
+                <br/><br/>
+                <Input
+                    value={chatMessage}
+                    onChange={(e) => setChatMessage(e.target.value)}
+                    placeholder={t('panel.remote.chat.placeholder')}
+                    maxLength={150}
+                    showCount
+                    onPressEnter={() => sendPlayerChat()}
+                />
+                <div style={{marginTop: 6, color: 'rgba(0, 0, 0, 0.45)', fontSize: 12}}>
+                    {t('panel.remote.chat.hint')}
+                </div>
+                <br/>
+                <Button type="primary" onClick={() => sendPlayerChat()}>
+                    {t('panel.remote.chat.send')}
                 </Button>
             </Spin>
             <br/>
