@@ -15,7 +15,7 @@ const Panel = () => {
 
     const { t } = useTranslation()
     const { cluster, name } = useParams()
-    const setLevels = useLevelsStore((state) => state.setLevels)
+    const mergeLevels = useLevelsStore((state) => state.mergeLevels)
     const [loading, setLoading] = useState(true)
 
     useEffect(()=>{
@@ -34,11 +34,12 @@ const Panel = () => {
                             ps: level.ps,
                             Ps: level.Ps,
                             status: level.status,
-                            modoverrides: level.modoverrides
+                            modoverrides: level.modoverrides,
+                            leveldataoverride: level.leveldataoverride
                         }
                         items.push(item)
                     })
-                    setLevels(items)
+                    mergeLevels(items)
                 }
                 setLoading(false)
             })

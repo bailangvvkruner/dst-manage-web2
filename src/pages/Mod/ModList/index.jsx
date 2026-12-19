@@ -134,37 +134,38 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
         }
     }
 
-    function saveModConfig() {
+    async function saveModConfig() {
         const modoverrides = formatModOverride(modListRef.current)
         if (modoverrides === "return { error }") {
             message.warning(t('mod.parse.error'))
-            return Promise.resolve(false)
+            return false
         }
-        const newLevels = levelsRef.current.map(item => ({
-            ...item,
-            modoverrides,
-        }))
-        console.log("save all levels modoverrides", newLevels)
-        return updateLevelsApi({levels: newLevels})
-            .then(resp => {
-                if (resp.code === 200) {
-                    message.info(t('mod.save.ok'))
-                    reFlushLevels(cluster)
-                    return true
-                } else {
-                    message.warning(t('level.save.error'))
-                    message.warning(resp.msg)
-                    return false
-                }
-            })
-            .catch(error => {
-                console.log(error);
-                message.error(t('mod.save.error'))
+        try {
+            // 保存前重新拉取完整世界配置，避免状态轮询清掉 server_ini 等字段。
+            const latestLevels = await reFlushLevels(cluster)
+            const newLevels = latestLevels.map(item => ({
+                ...item,
+                modoverrides,
+            }))
+            console.log("save all levels modoverrides", newLevels)
+            const resp = await updateLevelsApi({levels: newLevels})
+            if (resp.code === 200) {
+                message.info(t('mod.save.ok'))
+                reFlushLevels(cluster)
+                return true
+            } else {
+                message.warning(t('level.save.error'))
+                message.warning(resp.msg)
                 return false
-            })
+            }
+        } catch (error) {
+            console.log(error);
+            message.error(t('mod.save.error'))
+            return false
+        }
     }
 
-    function saveLevelMod() {
+    async function saveLevelMod() {
         if (!selectedLevelUuid) {
             message.warning(t('level.fetch.error'))
             return
@@ -173,30 +174,26 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
             return saveModConfig()
         }
         const modoverrides = formatModOverride()
-        const newLevels = levels.map(item=>{
-            if (item.uuid === selectedLevelUuid) {
-                return {...item, modoverrides}
-            }
-            return item
-        })
-        updateLevelsApi({levels: newLevels})
-            .then(resp => {
-                if (resp.code === 200) {
-                    message.success(t('level.save.success'))
-                    reFlushLevels(cluster)
-                        .then(resp=>{
-
-                        })
-                } else {
-                    message.warning(t('level.save.error'))
-                    message.warning(resp.msg)
+        try {
+            const latestLevels = await reFlushLevels(cluster)
+            const newLevels = latestLevels.map(item=>{
+                if (item.uuid === selectedLevelUuid) {
+                    return {...item, modoverrides}
                 }
+                return item
             })
-            .catch(error => {
-                console.log(error)
-                message.error(t('level.save.error'))
-            })
-        console.log(newLevels)
+            console.log(newLevels)
+            const resp = await updateLevelsApi({levels: newLevels})
+            if (resp.code === 200) {
+                message.success(t('level.save.success'))
+            } else {
+                message.warning(t('level.save.error'))
+                message.warning(resp.msg)
+            }
+        } catch (error) {
+            console.log(error)
+            message.error(t('level.save.error'))
+        }
     }
 
     function updateModConfigOptions() {
@@ -212,42 +209,42 @@ export default ({modList, setModList,defaultConfigOptionsRef, modConfigOptionsRe
             })
     }
 
-    const removeMod = (modId) => {
+    const removeMod = async (modId) => {
         const newModList = modList.filter(mod => mod.modid !== modId)
         const modoverrides = formatModOverride(newModList)
         if (modoverrides === "return { error }") {
             message.warning(t('mod.parse.error'))
-            return Promise.resolve(false)
+            return false
         }
         const syncAllLevels = selectedLevelUuid === ALL_LEVELS
-        const newLevels = levelsRef.current.map(item => {
-            if (syncAllLevels || item.uuid === selectedLevelUuid) {
-                return {...item, modoverrides}
-            }
-            return item
-        })
-        return updateLevelsApi({levels: newLevels})
-            .then(resp => {
-                if (resp.code === 200) {
-                    defaultConfigOptionsRef.current.delete(modId)
-                    delete modConfigOptionsRef.current[modId]
-                    modListRef.current = newModList
-                    setModList([...newModList])
-                    setMod(current => current?.modid === modId ? (newModList[0] || {}) : current)
-                    message.success(t('mod.delete.ok'))
-                    reFlushLevels(cluster)
-                    return true
-                } else {
-                    message.warning(t('level.save.error'))
-                    message.warning(resp.msg)
-                    return false
+        try {
+            const latestLevels = await reFlushLevels(cluster)
+            const newLevels = latestLevels.map(item => {
+                if (syncAllLevels || item.uuid === selectedLevelUuid) {
+                    return {...item, modoverrides}
                 }
+                return item
             })
-            .catch(error => {
-                console.log(error)
-                message.error(t('mod.delete.error'))
+            const resp = await updateLevelsApi({levels: newLevels})
+            if (resp.code === 200) {
+                defaultConfigOptionsRef.current.delete(modId)
+                delete modConfigOptionsRef.current[modId]
+                modListRef.current = newModList
+                setModList([...newModList])
+                setMod(current => current?.modid === modId ? (newModList[0] || {}) : current)
+                message.success(t('mod.delete.ok'))
+                reFlushLevels(cluster)
+                return true
+            } else {
+                message.warning(t('level.save.error'))
+                message.warning(resp.msg)
                 return false
-            })
+            }
+        } catch (error) {
+            console.log(error)
+            message.error(t('mod.delete.error'))
+            return false
+        }
     }
 
     useEffect(() => {

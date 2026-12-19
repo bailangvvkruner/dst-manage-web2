@@ -41,7 +41,7 @@ function roundTo(value, digits = 1) {
 export default () => {
 
     const levels = useLevelsStore((state) => state.levels)
-    const setLevels = useLevelsStore((state) => state.setLevels)
+    const mergeLevels = useLevelsStore((state) => state.mergeLevels)
 
     const normalizeLevels = (data) => {
         return data.map(level => {
@@ -69,7 +69,7 @@ export default () => {
                 .then(resp => {
                     if (resp.code === 200) {
                         const items = normalizeLevels(resp.data)
-                        setLevels(items)
+                        mergeLevels(items)
                         return items
                     }
                     return []
