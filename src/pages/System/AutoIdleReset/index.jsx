@@ -133,8 +133,8 @@ export default () => {
                             style={{width: 160}}
                         />
                     </Form.Item>
-                    <Form.Item label={t('setting.autoIdleReset.lastActiveAt')}>
-                        <Typography.Text>{formatTime(task?.lastActiveAt)}</Typography.Text>
+                    <Form.Item label={t('setting.autoIdleReset.lastJoinAt')}>
+                        <Typography.Text>{formatTime(task?.lastJoinAt)}</Typography.Text>
                     </Form.Item>
                     <Form.Item label={t('setting.autoIdleReset.lastResetAt')}>
                         <Typography.Text>{formatTime(task?.lastResetAt)}</Typography.Text>
