@@ -320,12 +320,12 @@
   "setting.autoGameDown": "宕机恢复",
   "setting.autoModUpdate": "自动mod更新",
   "setting.autoIdleReset": "无人重置",
-  "setting.autoIdleReset.tip": "服务器无人在线时会处于全局暂停状态，因此按真实时间统计“多久没有玩家进入游戏”：当距离上一次有玩家进入游戏超过设定天数，且当前没有任何玩家在线时，自动备份存档并重置世界。",
+  "setting.autoIdleReset.tip": "按现实时间计时的外部计时器：记录最近一次玩家进入游戏（加入世界）的时间，即使世界暂停或未运行也照常计时（不看游戏内天数）；距离该时间超过设定天数且当前无人在线时，自动备份存档并重置世界。",
   "setting.autoIdleReset.enable": "开启",
-  "setting.autoIdleReset.idleDays": "未进入天数",
+  "setting.autoIdleReset.idleDays": "未进档天数",
   "setting.autoIdleReset.idleDays.unit": "天",
   "setting.autoIdleReset.idleDays.required": "请输入未进入天数",
-  "setting.autoIdleReset.idleDays.tooltip": "距离上一次有玩家进入游戏（加入世界）超过多少天后自动重置世界（1-3650 天）",
+  "setting.autoIdleReset.idleDays.tooltip": "按现实时间计算：距离上一次有玩家进入游戏（加入世界）超过多少天后，在无人在线时自动重置世界（1-3650 天）；世界暂停时也会继续计时",
   "setting.autoIdleReset.interval": "检测间隔",
   "setting.autoIdleReset.interval.required": "请输入检测间隔",
   "setting.autoIdleReset.lastJoinAt": "最近有玩家进入游戏时间",
@@ -1224,5 +1224,8 @@
   "tmi.automation.updated": "自动化任务已更新",
   "tmi.automation.deleted": "自动化任务已删除",
   "tmi.automation.confirmDelete": "确定删除这个自动化任务吗？",
-  "panel.tmi": "物品控制台 (TMI)"
+  "panel.tmi": "物品控制台 (TMI)",
+  "setting.autoIdleReset.idleFor": "已连续未进档",
+  "setting.autoIdleReset.idleForValue": "{{days}} 天 {{hours}} 小时",
+  "setting.autoIdleReset.nextResetAt": "预计重置时间"
 }

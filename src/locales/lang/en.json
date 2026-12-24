@@ -320,12 +320,12 @@
   "setting.autoGameDown": "AutoGameDown",
   "setting.autoModUpdate": "AutoModUpdate",
   "setting.autoIdleReset": "Idle Reset",
-  "setting.autoIdleReset.tip": "An empty DST server is globally paused, so the threshold is measured in real time since the last player joined the game: when the configured number of days has passed since the last join and no player is currently online, the panel automatically backs up the save and resets the world.",
+  "setting.autoIdleReset.tip": "A wall-clock external timer: the panel records the last time a real player joined the game. It keeps counting even when the world is paused or stopped (in-game days are ignored). When the configured number of days has passed and no player is online, the panel backs up the save and resets the world.",
   "setting.autoIdleReset.enable": "Enable",
   "setting.autoIdleReset.idleDays": "Days since last join",
   "setting.autoIdleReset.idleDays.unit": "days",
   "setting.autoIdleReset.idleDays.required": "Please enter days since last join",
-  "setting.autoIdleReset.idleDays.tooltip": "Days after the last player joined before the world is reset (1-3650 days)",
+  "setting.autoIdleReset.idleDays.tooltip": "Wall-clock days after the last player joined before the world is reset (1-3650 days); counting continues even while the world is paused",
   "setting.autoIdleReset.interval": "Check interval",
   "setting.autoIdleReset.interval.required": "Please enter a check interval",
   "setting.autoIdleReset.lastJoinAt": "Last player join",
@@ -1224,5 +1224,8 @@
   "tmi.automation.updated": "Automation updated",
   "tmi.automation.deleted": "Automation deleted",
   "tmi.automation.confirmDelete": "Delete this automation task?",
-  "panel.tmi": "TMI Console"
+  "panel.tmi": "TMI Console",
+  "setting.autoIdleReset.idleFor": "Time since last join",
+  "setting.autoIdleReset.idleForValue": "{{days}}d {{hours}}h",
+  "setting.autoIdleReset.nextResetAt": "Estimated reset time"
 }

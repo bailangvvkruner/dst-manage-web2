@@ -12,6 +12,22 @@ function formatTime(value) {
     return date.toLocaleString()
 }
 
+function formatIdleDuration(value, t) {
+    if (!value) return '—'
+    const diff = Date.now() - new Date(value).getTime()
+    if (Number.isNaN(diff) || diff < 0) return '—'
+    const hours = Math.floor(diff / 3600000)
+    return t('setting.autoIdleReset.idleForValue', {days: Math.floor(hours / 24), hours: hours % 24})
+}
+
+function getNextResetTime(task) {
+    if (!task || !task.lastJoinAt) return null
+    const last = new Date(task.lastJoinAt)
+    if (Number.isNaN(last.getTime())) return null
+    const days = Number(task.idleDays) > 0 ? Number(task.idleDays) : 7
+    return new Date(last.getTime() + days * 86400000)
+}
+
 export default () => {
     const {t} = useTranslation()
     const {cluster} = useParams()
@@ -135,6 +151,12 @@ export default () => {
                     </Form.Item>
                     <Form.Item label={t('setting.autoIdleReset.lastJoinAt')}>
                         <Typography.Text>{formatTime(task?.lastJoinAt)}</Typography.Text>
+                    </Form.Item>
+                    <Form.Item label={t('setting.autoIdleReset.idleFor')}>
+                        <Typography.Text>{formatIdleDuration(task?.lastJoinAt, t)}</Typography.Text>
+                    </Form.Item>
+                    <Form.Item label={t('setting.autoIdleReset.nextResetAt')}>
+                        <Typography.Text>{formatTime(getNextResetTime(task))}</Typography.Text>
                     </Form.Item>
                     <Form.Item label={t('setting.autoIdleReset.lastResetAt')}>
                         <Typography.Text>{formatTime(task?.lastResetAt)}</Typography.Text>
